@@ -1,0 +1,61 @@
+<<<<<<< HEAD
+# Node
+node_modules/
+
+=======
+>>>>>>> e44826cdd2c38fbff6cd94722db6570f180c3a1b
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+<<<<<<< HEAD
+# Runtime data
+.kode/
+*.log
+
+# Env
+=======
+# 数据集与输出
+
+cls_dataset/
+cls_runs/
+cls_val_runs/
+defect_dataset/
+final_ok_ng_results_detail_vis/
+gui_runs/
+predict_images/
+predict_results/
+roi_debug/
+judge_result/
+runs/
+weights/
+
+# 模型与缓存
+*.pt
+*.onnx
+*.engine
+*.pth
+
+# 环境变量
+>>>>>>> e44826cdd2c38fbff6cd94722db6570f180c3a1b
+.env
+*.local
+
+<<<<<<< HEAD
+# Build artifacts
+dist/
+build/
+
+# OS
+Thumbs.db
+.DS_Store
+=======
+# 日志
+*.log
+>>>>>>> e44826cdd2c38fbff6cd94722db6570f180c3a1b

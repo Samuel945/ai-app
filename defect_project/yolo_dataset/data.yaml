@@ -1,0 +1,11 @@
+path: E:/defect_project/yolo_dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: product
+  1: LT_EAR
+  2: LB_EAR
+  3: RT_EAR
+  4: RB_EAR

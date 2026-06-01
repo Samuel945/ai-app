@@ -1,0 +1,4 @@
+{"id":"q1","question":"第8步切块与入库怎么做","expected_keywords":["切块","入库","chunks","jsonl"],"expected_steps":["切块","保存分块","入库"]}
+{"id":"q2","question":"02_define_4_ear_rois.py 主要做什么","expected_keywords":["LT_EAR","LB_EAR","RT_EAR","RB_EAR","product_bbox"],"expected_steps":["读取产品框","生成4个耳朵ROI","保存JSON和YOLO标签"]}
+{"id":"q3","question":"01_find_product_bbox.py 的作用是什么","expected_keywords":["产品框","bbox","二值化","轮廓"],"expected_steps":["灰度化","二值化","找轮廓","保存bbox"]}
+{"id":"q4","question":"vision_bridge_server.py 提供了哪些接口","expected_keywords":["/health","/latest","/ask","/run"],"expected_steps":["健康检查","读取最新运行","读取报告","问答接口"]}
