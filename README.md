@@ -35,6 +35,25 @@
 - 支持 filesystem / shell / vision-http 三类插件调用
 
 ## 项目展示
+## AI Agent 视觉系统
+
+![AI Agent 视觉系统演示](docs/ok.jpg)
+*图：OK产品图*
+
+
+![Vision Demo 1](docs/1.png)
+*图：视觉系统GUI图*
+
+
+![Vision Demo 2](docs/2.png)
+*图：agent启动图*
+
+
+![Vision Demo 3](docs/3.png)
+*图：agent响应图*
+
+![Vision Demo 4](docs/4.png)
+*图：agent响应图*
 
 # 项目二：多模态 RAG 知识检索与方案生成系统
 
@@ -58,6 +77,11 @@
 - 提供可复用的评测流程与结果报告
 
 ## 项目展示
+![RAG Demo](docs/5.png)
+*图：RAG登录页面图*
+
+![RAG Demo](docs/6.png)
+*图：RAG响应页面图*
 
 ## 项目成果摘要
 ### AI Agent 视觉系统
