@@ -1,0 +1,472 @@
+{
+  "nodes": [
+    {
+      "id": "D01",
+      "type": "Document",
+      "props": {
+        "name": "新人入职手册",
+        "version": "V2.0",
+        "dept": "人力资源部",
+        "aliases": [
+          "入职手册",
+          "新员工",
+          "入职流程",
+          "培训安排"
+        ]
+      }
+    },
+    {
+      "id": "D02",
+      "type": "Document",
+      "props": {
+        "name": "账号与权限管理制度",
+        "version": "V2.0",
+        "dept": "信息技术部",
+        "aliases": [
+          "权限制度",
+          "账号权限",
+          "账号与权限",
+          "权限管理"
+        ]
+      }
+    },
+    {
+      "id": "D03",
+      "type": "Document",
+      "props": {
+        "name": "项目文档协作规范",
+        "version": "V1.0",
+        "dept": "知识管理小组",
+        "aliases": [
+          "文档协作",
+          "协作规范",
+          "版本管理"
+        ]
+      }
+    },
+    {
+      "id": "D04",
+      "type": "Document",
+      "props": {
+        "name": "常见问题解答",
+        "version": "V1.0",
+        "dept": "知识管理小组",
+        "aliases": [
+          "FAQ",
+          "问题解答",
+          "常见问题"
+        ]
+      }
+    },
+    {
+      "id": "D05",
+      "type": "Document",
+      "props": {
+        "name": "部门与职责说明",
+        "version": "V1.0",
+        "dept": "人力资源部",
+        "aliases": [
+          "部门职责",
+          "职责说明",
+          "分工"
+        ]
+      }
+    },
+    {
+      "id": "D06",
+      "type": "Document",
+      "props": {
+        "name": "术语对照表",
+        "version": "V1.0",
+        "dept": "知识管理小组",
+        "aliases": [
+          "术语表",
+          "术语",
+          "定义对照"
+        ]
+      }
+    },
+    {
+      "id": "D07",
+      "type": "Document",
+      "props": {
+        "name": "RAG知识平台手册",
+        "version": "V1.0",
+        "dept": "信息技术部",
+        "aliases": [
+          "RAG手册",
+          "平台手册",
+          "检索技术"
+        ]
+      }
+    },
+    {
+      "id": "T_SSO",
+      "type": "Term",
+      "props": {
+        "name": "统一身份认证",
+        "aliases": [
+          "SSO",
+          "单点登录",
+          "账号",
+          "密码",
+          "登录",
+          "账号密码",
+          "忘记密码"
+        ]
+      }
+    },
+    {
+      "id": "T_ROLE",
+      "type": "Term",
+      "props": {
+        "name": "角色权限",
+        "aliases": [
+          "RBAC",
+          "权限",
+          "权限申请",
+          "访问权限",
+          "角色权限矩阵"
+        ]
+      }
+    },
+    {
+      "id": "T_VER",
+      "type": "Term",
+      "props": {
+        "name": "文档版本",
+        "aliases": [
+          "版本号",
+          "版本"
+        ]
+      }
+    },
+    {
+      "id": "T_VEC",
+      "type": "Term",
+      "props": {
+        "name": "向量检索",
+        "aliases": [
+          "向量召回",
+          "向量"
+        ]
+      }
+    },
+    {
+      "id": "T_BM25",
+      "type": "Term",
+      "props": {
+        "name": "BM25",
+        "aliases": [
+          "关键词检索",
+          "关键词",
+          "稀疏检索"
+        ]
+      }
+    },
+    {
+      "id": "T_RER",
+      "type": "Term",
+      "props": {
+        "name": "重排序",
+        "aliases": [
+          "rerank",
+          "重排",
+          "排序"
+        ]
+      }
+    },
+    {
+      "id": "T_KG",
+      "type": "Term",
+      "props": {
+        "name": "知识图谱",
+        "aliases": [
+          "KG",
+          "图谱"
+        ]
+      }
+    },
+    {
+      "id": "T_TRIP",
+      "type": "Term",
+      "props": {
+        "name": "三元组",
+        "aliases": [
+          "triple"
+        ]
+      }
+    },
+    {
+      "id": "T_HYB",
+      "type": "Term",
+      "props": {
+        "name": "混合检索",
+        "aliases": [
+          "混合召回",
+          "混合",
+          "融合检索"
+        ]
+      }
+    },
+    {
+      "id": "DEP_HR",
+      "type": "Department",
+      "props": {
+        "name": "人力资源部",
+        "aliases": [
+          "人力",
+          "人事"
+        ]
+      }
+    },
+    {
+      "id": "DEP_IT",
+      "type": "Department",
+      "props": {
+        "name": "信息技术部",
+        "aliases": [
+          "IT部",
+          "信息技术",
+          "信息部"
+        ]
+      }
+    },
+    {
+      "id": "DEP_KM",
+      "type": "Department",
+      "props": {
+        "name": "知识管理小组",
+        "aliases": [
+          "知识管理"
+        ]
+      }
+    },
+    {
+      "id": "P_ZHANG",
+      "type": "Person",
+      "props": {
+        "name": "张敏",
+        "role": "HR 对接人"
+      }
+    },
+    {
+      "id": "P_LI",
+      "type": "Person",
+      "props": {
+        "name": "李伟",
+        "role": "IT 对接人"
+      }
+    },
+    {
+      "id": "P_WANG",
+      "type": "Person",
+      "props": {
+        "name": "王芳",
+        "role": "知识管理对接人"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "D01",
+      "relation": "CONTAINS",
+      "target": "T_SSO",
+      "props": {
+        "section": "账号开通"
+      }
+    },
+    {
+      "source": "D01",
+      "relation": "DEFINES",
+      "target": "T_SSO",
+      "props": {}
+    },
+    {
+      "source": "D02",
+      "relation": "DEFINES",
+      "target": "T_ROLE",
+      "props": {}
+    },
+    {
+      "source": "D02",
+      "relation": "DEFINES",
+      "target": "T_SSO",
+      "props": {}
+    },
+    {
+      "source": "D03",
+      "relation": "DEFINES",
+      "target": "T_VER",
+      "props": {}
+    },
+    {
+      "source": "D07",
+      "relation": "DEFINES",
+      "target": "T_VEC",
+      "props": {}
+    },
+    {
+      "source": "D07",
+      "relation": "DEFINES",
+      "target": "T_BM25",
+      "props": {}
+    },
+    {
+      "source": "D07",
+      "relation": "DEFINES",
+      "target": "T_RER",
+      "props": {}
+    },
+    {
+      "source": "D07",
+      "relation": "DEFINES",
+      "target": "T_KG",
+      "props": {}
+    },
+    {
+      "source": "D07",
+      "relation": "DEFINES",
+      "target": "T_TRIP",
+      "props": {}
+    },
+    {
+      "source": "D07",
+      "relation": "DEFINES",
+      "target": "T_HYB",
+      "props": {}
+    },
+    {
+      "source": "DEP_IT",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D02",
+      "props": {}
+    },
+    {
+      "source": "DEP_HR",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D01",
+      "props": {}
+    },
+    {
+      "source": "DEP_KM",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D03",
+      "props": {}
+    },
+    {
+      "source": "DEP_KM",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D06",
+      "props": {}
+    },
+    {
+      "source": "DEP_HR",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D05",
+      "props": {}
+    },
+    {
+      "source": "DEP_IT",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D05",
+      "props": {}
+    },
+    {
+      "source": "DEP_KM",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D05",
+      "props": {}
+    },
+    {
+      "source": "P_ZHANG",
+      "relation": "MEMBER_OF",
+      "target": "DEP_HR",
+      "props": {}
+    },
+    {
+      "source": "P_LI",
+      "relation": "MEMBER_OF",
+      "target": "DEP_IT",
+      "props": {}
+    },
+    {
+      "source": "P_WANG",
+      "relation": "MEMBER_OF",
+      "target": "DEP_KM",
+      "props": {}
+    },
+    {
+      "source": "P_ZHANG",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D05",
+      "props": {}
+    },
+    {
+      "source": "P_LI",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D05",
+      "props": {}
+    },
+    {
+      "source": "P_WANG",
+      "relation": "RESPONSIBLE_FOR",
+      "target": "D05",
+      "props": {}
+    },
+    {
+      "source": "D04",
+      "relation": "CONTAINS",
+      "target": "T_SSO",
+      "props": {
+        "section": "常见问题"
+      }
+    },
+    {
+      "source": "D04",
+      "relation": "CONTAINS",
+      "target": "T_ROLE",
+      "props": {
+        "section": "常见问题"
+      }
+    },
+    {
+      "source": "D02",
+      "relation": "SUPERSEDES",
+      "target": "D02",
+      "props": {
+        "note": "V2.0 接替 V1.0"
+      }
+    },
+    {
+      "source": "T_SSO",
+      "relation": "RELATED_TO",
+      "target": "T_ROLE",
+      "props": {}
+    },
+    {
+      "source": "T_VEC",
+      "relation": "RELATED_TO",
+      "target": "T_HYB",
+      "props": {}
+    },
+    {
+      "source": "T_BM25",
+      "relation": "RELATED_TO",
+      "target": "T_HYB",
+      "props": {}
+    },
+    {
+      "source": "T_RER",
+      "relation": "RELATED_TO",
+      "target": "T_HYB",
+      "props": {}
+    },
+    {
+      "source": "T_KG",
+      "relation": "RELATED_TO",
+      "target": "T_TRIP",
+      "props": {}
+    }
+  ]
+}

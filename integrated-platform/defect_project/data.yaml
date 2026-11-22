@@ -1,0 +1,4 @@
+train: E:\defect_project\yolo_dataset\images\train"  # 训练集路径
+val:"E:\defect_project\yolo_dataset\images\val"        # 验证集路径
+nc: 2                                     # 类别数
+names: ['normal', 'crack']               # 类别名称

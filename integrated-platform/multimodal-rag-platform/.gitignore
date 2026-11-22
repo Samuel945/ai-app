@@ -1,0 +1,8 @@
+.env
+.kode/launcher_profiles.json
+.kode/launcher.log
+.kode/uploads/
+.kode/chroma_rag/
+__pycache__/
+*.py[cod]
+.venv/

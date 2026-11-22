@@ -1,0 +1,7 @@
+# Agent 主体为 Node.js/TypeScript 项目，依赖安装使用：npm install
+# 本文件仅用于 Agent 调用 Windows 侧视觉脚本时的 Python 依赖（py -3 环境可选）
+ultralytics>=8.2
+opencv-python
+numpy
+matplotlib
+pillow

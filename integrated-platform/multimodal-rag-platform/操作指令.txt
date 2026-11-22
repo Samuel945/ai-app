@@ -1,0 +1,4 @@
+cd E:\projects\multimodal-rag-platform
+.venv\Scripts\python.exe scripts\knowhub_build.py
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+浏览器打开 [http://127.0.0.1:8000](http://127.0.0.1:8000) 即可问答、看检索结果和图谱关联。首次加载本地重排模型约需几十秒。

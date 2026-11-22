@@ -105,3 +105,16 @@
 - 项目参考learn-claude-code架构设计，链接：https://github.com/shareAI-lab/learn-claude-code/tree/main
 - 基于kode-agent-sdk构建agent, 链接：https://github.com/shareAI-lab/Kode-agent-sdk
 - 本仓库仅用于个人作品集展示与学习交流
+
+# 项目三：三系统一体化整合平台（2026-11-22 新增）
+
+## 简介
+
+在上述两个项目基础上完成的**一体化整合版**：视觉缺陷检测系统 + Agent 智能体 + 知识库 RAG 平台三套系统打通，新增统一管理控制台与运维模块，完整收录在 **`integrated-platform/`** 目录（与本仓库此前的三个独立项目目录相互独立）。
+
+- 视觉检测数据（KuzuDB 知识图谱）、Agent（DeepSeek，7 插件）、RAG（BM25+向量混合检索+重排）通过 HTTP 插件互相调用
+- 新增管理控制台（:8080）：八个页面统一管理全部服务，含 API 管理（在线更换 LLM URL/Key/模型）、巡检日报、预警规则、反馈闭环、报告导出
+- 双层服务保活：WSL 心跳 + 看门狗，实测无人值守稳定运行
+- 一键启动：`start_all.bat` 七步自动拉起全部服务
+
+详见 [integrated-platform/README.md](integrated-platform/README.md) 与 [integrated-platform/UPDATE-2026-11-22.md](integrated-platform/UPDATE-2026-11-22.md)。

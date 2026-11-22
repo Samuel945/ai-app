@@ -1,0 +1,23 @@
+{
+  "name": "vision-agent-demo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "description": "Demo for kode-agent-sdk with SiliconFlow DeepSeek and vision bridge",
+  "scripts": {
+    "dev": "ts-node examples/getting-started.ts",
+    "start": "ts-node examples/getting-started.ts",
+    "serve": "ts-node examples/console-server.ts",
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@shareai-lab/kode-sdk": "^2.7.5",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.3.0"
+  }
+}

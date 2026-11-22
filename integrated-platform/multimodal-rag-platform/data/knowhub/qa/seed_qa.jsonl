@@ -1,0 +1,12 @@
+{"id": "q01", "question": "统一身份认证是什么，在哪份制度里", "reference_answer": "统一身份认证是用一套账号与多因素认证访问多个内部系统的机制，入职手册与账号权限制度中均有说明。", "gold_sources": ["01_新人入职手册.md", "02_账号与权限管理制度.md"], "expected_keywords": ["统一身份认证", "账号"], "top_k": 5}
+{"id": "q02", "question": "账号权限申请的流程是什么", "reference_answer": "员工提交权限申请单，直属主管确认必要性，信息技术部复核后开通，遵循最小权限原则。", "gold_sources": ["02_账号与权限管理制度.md"], "expected_keywords": ["权限", "申请", "主管"], "top_k": 5}
+{"id": "q03", "question": "员工离职后权限如何处理", "reference_answer": "离职当日提交离职状态，系统自动回收账号与文档权限，保留审计记录，文档交接须明确接手人。", "gold_sources": ["02_账号与权限管理制度.md"], "expected_keywords": ["离职", "回收", "审计"], "top_k": 5}
+{"id": "q04", "question": "文档版本号是怎么管理的", "reference_answer": "文档采用语义化版本号，重大变化递增主版本，补充修订递增次版本，更新记录修改人与变更摘要，旧版本通过接替关系保留。", "gold_sources": ["03_项目文档协作规范.md"], "expected_keywords": ["版本", "评审", "变更"], "top_k": 5}
+{"id": "q05", "question": "忘记密码应该怎么办", "reference_answer": "在登录页通过手机或邮箱验证后重置，验证方式失效则提交信息技术部工单，重置后重新绑定多因素认证。", "gold_sources": ["04_常见问题解答.txt"], "expected_keywords": ["密码", "重置", "工单"], "top_k": 5}
+{"id": "q06", "question": "哪个部门负责账号与权限制度", "reference_answer": "账号与权限管理制度由信息技术部负责，对接人为李伟。", "gold_sources": ["05_部门与职责说明.docx", "02_账号与权限管理制度.md"], "expected_keywords": ["信息技术部", "李伟"], "top_k": 5}
+{"id": "q07", "question": "向量检索是什么原理", "reference_answer": "向量检索把文本编码为稠密向量，按余弦相似度衡量语义接近程度，擅长匹配同义表述与口语化提问。", "gold_sources": ["07_RAG知识平台手册.md"], "expected_keywords": ["向量", "语义", "相似度"], "top_k": 5}
+{"id": "q08", "question": "BM25 是哪种检索方式", "reference_answer": "BM25 是基于词项频率与逆文档频率的关键词稀疏检索算法，擅长术语、编号与专有名词精确命中。", "gold_sources": ["07_RAG知识平台手册.md"], "expected_keywords": ["BM25", "关键词", "词项"], "top_k": 5}
+{"id": "q09", "question": "什么是知识图谱和三元组", "reference_answer": "知识图谱以实体为节点、关系为边组织知识，基本单元是头实体、关系、尾实体组成的三元组。", "gold_sources": ["07_RAG知识平台手册.md"], "expected_keywords": ["知识图谱", "三元组", "实体"], "top_k": 5}
+{"id": "q10", "question": "混合检索结合了哪些环节", "reference_answer": "混合检索并行 BM25 与向量召回，融合去重后由重排序模型打分，并结合知识图谱实体邻居扩展。", "gold_sources": ["07_RAG知识平台手册.md"], "expected_keywords": ["BM25", "向量", "重排序"], "top_k": 5}
+{"id": "q11", "question": "新入职员工有哪些培训安排", "reference_answer": "入职两周内完成信息安全、数据分级与保密培训并通过测验，技术岗位还需完成代码规范、文档协作与研发流程培训。", "gold_sources": ["01_新人入职手册.md"], "expected_keywords": ["培训", "信息安全", "测验"], "top_k": 5}
+{"id": "q12", "question": "术语定义在哪里查", "reference_answer": "术语对照表收录常用术语的中英文名称、定义与类别，可按术语名检索，并与相关制度文档通过图谱关联。", "gold_sources": ["06_术语对照表.xlsx"], "expected_keywords": ["术语", "定义"], "top_k": 5}

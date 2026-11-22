@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视觉 + Agent 一体化管理控制台</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --border:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#4ade80; --ng:#f87171; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; overflow:hidden;}
+  /* 侧边栏 */
+  .sidebar{width:210px; background:var(--panel); border-right:1px solid var(--border); padding:18px 0; flex-shrink:0; display:flex; flex-direction:column;}
+  .logo{padding:0 20px 18px; font-size:17px; font-weight:bold; color:var(--accent); border-bottom:1px solid var(--border);}
+  .logo small{display:block; font-size:11px; color:var(--muted); font-weight:normal; margin-top:4px;}
+  .nav{margin-top:14px; flex:1;}
+  .nav a{display:flex; align-items:center; gap:10px; padding:12px 20px; color:var(--muted); text-decoration:none; font-size:14px; cursor:pointer; border-left:3px solid transparent;}
+  .nav a.active{color:var(--accent); border-left-color:var(--accent); background:rgba(56,189,248,.08);}
+  .nav a:hover{background:rgba(56,189,248,.05);}
+  .status-dot{width:8px; height:8px; border-radius:50%; background:var(--muted); display:inline-block;}
+  .status-dot.on{background:var(--ok);} .status-dot.off{background:var(--ng);}
+  .foot{padding:12px 20px; font-size:11px; color:var(--muted); border-top:1px solid var(--border);}
+  /* 主区 */
+  .main{flex:1; overflow-y:auto; padding:24px 28px;}
+  .page{display:none;} .page.active{display:block;}
+  h2{font-size:19px; margin-bottom:6px;} .sub{color:var(--muted); font-size:12px; margin-bottom:18px;}
+  .cards{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:20px;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 20px; min-width:150px;}
+  .card .k{font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .card .v{font-size:24px; font-weight:bold;}
+  .card .v.ok{color:var(--ok);} .card .v.ng{color:var(--ng);} .card .v.acc{color:var(--accent);}
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:18px;}
+  .panel h3{font-size:14px; margin-bottom:12px; color:var(--accent);}
+  button{background:#2563eb; color:#fff; border:none; border-radius:8px; padding:9px 18px; font-size:13px; cursor:pointer;}
+  button:hover{background:#1d4ed8;} button:disabled{opacity:.5; cursor:not-allowed;}
+  button.ghost{background:transparent; border:1px solid var(--border); color:var(--text);}
+  input[type=text],textarea,select{background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:9px 12px; font-size:13px; width:100%; outline:none;}
+  input:focus,textarea:focus{border-color:var(--accent);}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th,td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--border);}
+  th{color:var(--muted); font-weight:normal;}
+  tr:hover td{background:rgba(56,189,248,.05);}
+  .tag{display:inline-block; padding:2px 8px; border-radius:6px; font-size:11px;}
+  .tag.ok{background:rgba(74,222,128,.15); color:var(--ok);} .tag.ng{background:rgba(248,113,113,.15); color:var(--ng);} .tag.warn{background:rgba(251,191,36,.15); color:var(--warn);}
+  pre{white-space:pre-wrap; word-break:break-word; font-family:Consolas,monospace; font-size:13px; line-height:1.7; color:var(--text);}
+  .charts{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px;}
+  .charts img{width:100%; border-radius:8px; background:#fff; cursor:pointer;}
+  /* 对话 */
+  .chat{display:flex; flex-direction:column; height:calc(100vh - 90px);}
+  .msgs{flex:1; overflow-y:auto; padding:4px 2px 16px;}
+  .msg{margin-bottom:14px; display:flex;}
+  .msg .bubble{max-width:82%; padding:12px 16px; border-radius:12px; font-size:14px; line-height:1.8; white-space:pre-wrap; word-break:break-word;}
+  .msg.user{justify-content:flex-end;} .msg.user .bubble{background:#2563eb; border-bottom-right-radius:3px;}
+  .msg.bot .bubble{background:var(--panel); border:1px solid var(--border); border-bottom-left-radius:3px;}
+  .msg .meta{font-size:11px; color:var(--muted); margin-top:8px;}
+  .inputbar{display:flex; gap:10px; padding-top:12px; border-top:1px solid var(--border);}
+  .inputbar textarea{flex:1; resize:none; height:64px;}
+  /* KG */
+  #kgCanvas{width:100%; height:520px; background:#0b1220; border-radius:10px; border:1px solid var(--border);}
+  .row{display:flex; gap:14px; align-items:flex-start;} .row>.col{flex:1;}
+  .muted{color:var(--muted); font-size:12px;}
+  .spinner{display:inline-block; width:14px; height:14px; border:2px solid var(--muted); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-2px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .list-item{padding:9px 12px; border-bottom:1px solid var(--border); cursor:pointer; font-size:13px; display:flex; justify-content:space-between;}
+  .list-item:hover{background:rgba(56,189,248,.06);} .list-item.sel{background:rgba(56,189,248,.12);}
+  #lightbox{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:99;}
+  #lightbox img{max-width:92%; max-height:92%;}
+  #toast{position:fixed; top:18px; right:18px; background:var(--panel); border:1px solid var(--border); padding:12px 18px; border-radius:10px; font-size:13px; display:none; z-index:100;}
+</style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">Vision + Agent<small>一体化管理控制台</small></div>
+    <div class="nav">
+      <a data-page="dash" class="active">总览 <span class="status-dot" id="dotConsole"></span></a>
+      <a data-page="runs">运行记录</a>
+      <a data-page="chat">Agent 对话 <span class="status-dot" id="dotAgent"></span></a>
+      <a data-page="kg">知识图谱</a>
+      <a data-page="rag">知识库 RAG <span class="status-dot" id="dotRag"></span></a>
+      <a data-page="api">API 管理</a>
+      <a data-page="env">环境与修复</a>
+    </div>
+    <div class="foot" id="footInfo">Console :8080 · Bridge :8765<br>Agent :8766 (WSL) · RAG :8000</div>
+  </div>
+
+  <div class="main">
+    <!-- 总览 -->
+    <div class="page active" id="page-dash">
+      <h2>系统总览</h2>
+      <div class="sub">视觉检测系统（Windows）与 Agent（WSL）通过 HTTP Bridge 融合，Agent 由看门狗自动保活</div>
+      <div class="panel" id="alertBanner" style="display:none; border-color:var(--ng);"></div>
+      <div class="cards" id="dashCards"></div>
+      <div class="panel">
+        <h3>快捷操作</h3>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="openGui()">打开视觉检测 GUI</button>
+          <button class="ghost" onclick="refreshDash()">刷新状态</button>
+          <button class="ghost" onclick="gotoPage('chat')">向 Agent 提问</button>
+          <button class="ghost" onclick="gotoPage('kg')">查看知识图谱</button>
+          <button class="ghost" onclick="gotoPage('rag')">知识库 RAG</button>
+          <button class="ghost" onclick="runInspection(this)">生成巡检日报</button>
+          <button class="ghost" onclick="checkAlerts(this)">预警检查</button>
+          <button class="ghost" onclick="gotoPage('reports')">报告中心</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col panel">
+          <h3>最新一次运行</h3>
+          <pre id="latestPre" style="font-size:12px;">加载中…</pre>
+        </div>
+        <div class="col panel">
+          <h3>巡检日报（每日 9:00 自动生成）</h3>
+          <pre id="inspectionPre" style="font-size:12px;">加载中…</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 运行记录 -->
+    <div class="page" id="page-runs">
+      <h2>视觉运行记录</h2>
+      <div class="sub">点击左侧批次查看分析结果、图表与报告；数据来自视觉 Bridge</div>
+      <div class="row">
+        <div class="col" style="max-width:320px;">
+          <div class="panel"><h3>批次列表</h3><div id="runList" style="max-height:560px; overflow-y:auto;">加载中…</div></div>
+        </div>
+        <div class="col" id="runDetail"><div class="panel muted">← 选择一次运行查看详情</div></div>
+      </div>
+    </div>
+
+    <!-- Agent 对话 -->
+    <div class="page" id="page-chat">
+      <div class="chat">
+        <h2>Agent 对话</h2>
+        <div class="sub" id="chatSub">Agent 运行于 WSL（DeepSeek），已接入 Vision Bridge 插件与知识图谱插件</div>
+        <div class="msgs" id="msgs">
+          <div class="msg bot"><div class="bubble">你好！我可以分析视觉运行结果、查询知识图谱、读写记忆、执行仓库任务。试试：「请分析最近一次视觉运行结果」或「知识图谱里哪个ROI异常最严重？」</div></div>
+        </div>
+        <div class="inputbar">
+          <textarea id="qInput" placeholder="输入问题，Enter 发送 / Shift+Enter 换行"></textarea>
+          <button id="askBtn" onclick="ask()" style="height:64px; min-width:90px;">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 知识图谱 -->
+    <div class="page" id="page-kg">
+      <h2>知识图谱（KuzuDB 图数据库）</h2>
+      <div class="sub">存储于 E:\defect_project\kg_data · 节点: Run / Image / Roi / DefectType / Fact · 可被 Agent 通过插件查询</div>
+      <div class="cards" id="kgCards"></div>
+      <div class="panel">
+        <h3>图谱可视化 <span class="muted">（拖拽节点 · 滚轮缩放 · 悬停查看）</span>
+          <button class="ghost" style="float:right;" onclick="loadKg()">刷新图谱</button></h3>
+        <canvas id="kgCanvas"></canvas>
+        <div class="muted" style="margin-top:8px;" id="kgLegend"></div>
+      </div>
+      <div class="row">
+        <div class="col panel">
+          <h3>自然语言查询</h3>
+          <div style="display:flex; gap:10px;">
+            <input type="text" id="kgQ" placeholder="例如：哪个ROI异常最严重？crack 缺陷分布如何？">
+            <button onclick="kgQuery()">查询</button>
+          </div>
+          <pre id="kgAns" style="margin-top:14px; font-size:13px; display:none;"></pre>
+        </div>
+        <div class="col panel">
+          <h3>添加事实知识（存入图数据库）</h3>
+          <div style="display:flex; gap:10px;">
+            <input type="text" id="kgFact" placeholder="例如：LB_EAR 异常高发，优先检查治具与光照">
+            <button onclick="kgAddFact()">保存</button>
+          </div>
+          <div class="muted" style="margin-top:10px;">保存后自动关联最新运行批次，Agent 可通过 Knowledge Graph 插件检索到该知识。</div>
+          <div style="margin-top:14px; display:flex; gap:10px;">
+            <button class="ghost" onclick="kgIngest()">重新导入最近5次运行</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 知识库 RAG -->
+    <div class="page" id="page-rag">
+      <h2>知识库 RAG（知枢 KnowHub）</h2>
+      <div class="sub">多模态 RAG 平台 · BM25 + 向量混合检索 + CrossEncoder 重排 · 与 Agent 通过 rag-http-bridge 插件打通</div>
+      <div class="cards" id="ragCards"></div>
+      <div class="panel">
+        <h3>快速问答</h3>
+        <div style="display:flex; gap:10px;">
+          <input type="text" id="ragQ" placeholder="例如：新员工入职流程是什么？账号权限如何申请？">
+          <button onclick="ragAsk()">提问</button>
+        </div>
+        <pre id="ragAns" style="margin-top:14px; font-size:13px; display:none; max-height:340px; overflow-y:auto;"></pre>
+      </div>
+      <div class="panel">
+        <h3>完整 RAG 控制面板（含文档上传 / 知识图谱）</h3>
+        <div class="muted" style="margin-bottom:10px;">面板由 RAG 服务 :8000 直接提供。若下方空白，请到「环境与修复」或重启 RAG 服务。</div>
+        <iframe id="ragFrame" src="http://127.0.0.1:8000/" style="width:100%; height:640px; border:1px solid var(--border); border-radius:10px; background:#fff;"></iframe>
+      </div>
+    </div>
+
+    <!-- API 管理 -->
+    <div class="page" id="page-api">
+      <h2>API 管理</h2>
+      <div class="sub">在线更换 RAG 服务与 Agent 的大模型 Base URL / API Key / 模型名。RAG 修改后热重载生效；Agent 修改后自动重启（约 15 秒）</div>
+      <div class="row">
+        <div class="col panel">
+          <h3>RAG 服务（知枢 KnowHub）</h3>
+          <div class="muted" id="ragCfgInfo">加载中…</div>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="ragBaseUrl" placeholder="Base URL（如 https://api.siliconflow.cn/v1）">
+            <input type="text" id="ragModel" placeholder="模型名（如 deepseek-ai/DeepSeek-V4-Flash）">
+            <input type="text" id="ragApiKey" placeholder="API Key（留空表示不修改）">
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button onclick="saveLlm('rag')">保存并热重载</button>
+            <button class="ghost" onclick="testLlm('rag')">测试连通</button>
+          </div>
+          <pre id="ragApiOut" style="margin-top:12px; font-size:12px; display:none;"></pre>
+        </div>
+        <div class="col panel">
+          <h3>Agent 服务（WSL kode-agent-sdk）</h3>
+          <div class="muted" id="agentCfgInfo">加载中…</div>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="agentBaseUrl" placeholder="Base URL（如 https://api.deepseek.com/v1）">
+            <input type="text" id="agentModel" placeholder="模型名（如 deepseek-chat）">
+            <input type="text" id="agentApiKey" placeholder="API Key（留空表示不修改）">
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button onclick="saveLlm('agent')">保存并重启 Agent</button>
+            <button class="ghost" onclick="testLlm('agent')">测试连通</button>
+          </div>
+          <pre id="agentApiOut" style="margin-top:12px; font-size:12px; display:none;"></pre>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>配置档（一键切换供应商）</h3>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="profName" placeholder="配置档名称（如 SiliconFlow）" style="width:220px;">
+          <input type="text" id="profBaseUrl" placeholder="Base URL" style="width:260px;">
+          <input type="text" id="profModel" placeholder="模型名" style="width:220px;">
+          <input type="text" id="profApiKey" placeholder="API Key" style="width:220px;">
+          <button onclick="saveProfile()">保存配置档</button>
+        </div>
+        <div id="profList" style="margin-top:14px;">加载中…</div>
+        <div class="muted" style="margin-top:10px;">应用配置档会同时写入 RAG 与 Agent 两端并生效。API Key 保存在本机 data\api_profiles.json。</div>
+      </div>
+    </div>
+
+    <!-- 报告中心 -->
+    <div class="page" id="page-reports">
+      <h2>报告中心</h2>
+      <div class="sub">巡检日报与导出的分析报告（Markdown，存储于 E:\defect_project\reports\）</div>
+      <div style="display:flex; gap:10px; margin-bottom:14px;">
+        <button class="ghost" onclick="loadReports()">刷新列表</button>
+        <button onclick="runInspection(this)">立即生成巡检日报</button>
+        <button onclick="checkAlerts(this)">执行预警检查</button>
+      </div>
+      <div class="panel"><table id="reportsTable"><thead><tr><th>文件</th><th>大小</th><th>时间</th></tr></thead><tbody><tr><td colspan="3" class="muted">加载中…</td></tr></tbody></table></div>
+      <div class="panel">
+        <h3>报告预览</h3>
+        <pre id="reportPre" style="font-size:13px; max-height:460px; overflow-y:auto;">点击上方列表中的文件查看</pre>
+      </div>
+    </div>
+
+    <!-- 环境与修复 -->
+    <div class="page" id="page-env">
+      <h2>环境自检与修复</h2>
+      <div class="sub">自动检测 Python 依赖 / 模型权重 / WSL Node / Agent 依赖，缺失项可一键自动安装</div>
+      <div style="display:flex; gap:10px; margin-bottom:16px;">
+        <button onclick="envCheck()">重新自检</button>
+        <button class="ghost" onclick="envFix(this)">一键修复缺失环境</button>
+      </div>
+      <div class="panel"><table id="envTable"><thead><tr><th>检查项</th><th>状态</th><th>详情</th></tr></thead><tbody><tr><td colspan="3" class="muted">点击「重新自检」</td></tr></tbody></table></div>
+      <div class="panel">
+        <h3>一键启动</h3>
+        <div class="muted" style="line-height:2;">
+          双击 <b>E:\defect_project\start_all.bat</b> 即可一键启动：视觉 Bridge → 控制台 → WSL Agent（含环境自检与自动拉取缺失依赖），并自动打开本页面。<br>
+          各服务也可单独启动：<br>
+          · 视觉 GUI：<code>python 11_gui_vision_app.py</code><br>
+          · 视觉 Bridge：<code>python vision_bridge_server.py</code><br>
+          · 控制台：<code>python console_server.py</code><br>
+          · Agent：<code>wsl -d Ubuntu → cd ~/projects/kode-agent-sdk → npm run dev</code>（交互模式）或 <code>npm run serve</code>（服务模式）
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="lightbox" onclick="this.style.display='none'"><img id="lightboxImg"></div>
+  <div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = (p, opt) => fetch(p, opt).then(r => r.json()).catch(e => ({ok:false, error:String(e)}));
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none', 2600); }
+function gotoPage(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $('#page-'+id).classList.add('active');
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active', a.dataset.page===id));
+  if(id==='kg' && !kgLoaded) loadKg(); if(id==='runs' && !runsLoaded) loadRuns(); if(id==='env' && !envLoaded) envCheck();
+  if(id==='rag' && !ragLoaded) loadRagStatus(); if(id==='api' && !apiLoaded) loadLlmConfig(); if(id==='reports') loadReports(); }
+document.querySelectorAll('.nav a').forEach(a=>a.onclick=()=>gotoPage(a.dataset.page));
+$('#qInput').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); ask(); }});
+
+/* ---------- 总览 ---------- */
+async function refreshDash(){
+  const h = await api('/api/health');
+  $('#dotConsole').className = 'status-dot ' + (h.console?'on':'off');
+  $('#dotAgent').className = 'status-dot ' + (h.agent?'on':'off');
+  $('#dotRag').className = 'status-dot ' + (h.rag?'on':'off');
+  let vName='离线', aName='离线';
+  if(h.vision_bridge) vName='运行中'; if(h.agent) aName='运行中';
+  const cards = [
+    ['控制台 :8080', h.console?'运行中':'异常', h.console?'ok':'ng'],
+    ['视觉 Bridge :8765', vName, h.vision_bridge?'ok':'ng'],
+    ['Agent :8766 (WSL)', aName, h.agent?'ok':'ng'],
+    ['RAG 服务 :8000', h.rag?'运行中':'启动中', h.rag?'ok':'ng'],
+    ['看门狗重启次数', h.agent_restart_count ?? 0, 'acc'],
+  ];
+  $('#dashCards').innerHTML = cards.map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v ${c[2]}">${c[1]}</div></div>`).join('');
+
+  // 预警横幅
+  const al = await api('/api/alerts');
+  const ban = $('#alertBanner');
+  if(al.recent && al.recent.length){
+    const latest = al.recent[0];
+    ban.style.display='block';
+    ban.innerHTML = `<h3 style="color:var(--ng);">⚠ 最新预警（${latest.ts||''} · ${latest.run_id||''}）</h3><div style="margin-top:6px; font-size:13px;">${esc(latest.message||'')}　<button class="ghost" style="padding:4px 10px; font-size:12px;" onclick="gotoPage('reports')">查看报告中心</button></div>`;
+  } else { ban.style.display='none'; }
+
+  const latest = await api('/api/vision/latest');
+  if(latest.ok){
+    const s = await api(`/api/vision/run/${latest.latest_run_id}/summary`);
+    const sum = s.summary || {};
+    const total = sum.total ?? 0, ok = sum.ok_count ?? 0, ng = sum.ng_count ?? 0;
+    $('#latestPre').textContent =
+`批次: ${latest.latest_run_id}
+时间: ${latest.updated_at || '-'}
+目录: ${latest.latest_run_dir}
+总数: ${total}   OK: ${ok}   NG: ${ng}   NG率: ${total? (ng/total*100).toFixed(2):0}%
+打开浏览器访问 http://127.0.0.1:8080  →  运行记录 查看图表`;
+  } else {
+    $('#latestPre').textContent = '暂无运行记录（请先在视觉 GUI 中运行一次）';
+  }
+}
+function openGui(){ api('/api/vision/open_gui', {method:'POST'}).then(r=>toast(r.ok? r.detail : ('失败: '+(r.detail||r.error)))); }
+
+/* ---------- 运行记录 ---------- */
+let runsLoaded=false, curRun=null;
+async function loadRuns(){
+  const r = await api('/api/vision/runs');
+  const list = $('#runList'); list.innerHTML='';
+  if(!r.ok){ list.innerHTML='<div class="muted" style="padding:10px;">Bridge 不可用</div>'; return; }
+  r.runs.forEach(run=>{
+    const div = document.createElement('div');
+    div.className='list-item';
+    div.innerHTML = `<span>${run.run_id}</span><span>${run.has_bundle?'<span class="tag ok">已分析</span>':''}</span>`;
+    div.onclick = ()=>{ document.querySelectorAll('#runList .list-item').forEach(x=>x.classList.remove('sel')); div.classList.add('sel'); showRun(run.run_id); };
+    list.appendChild(div);
+  });
+  runsLoaded = true;
+  if(r.runs.length) showRun(r.runs[0].run_id);
+}
+async function showRun(runId){
+  curRun = runId;
+  const d = $('#runDetail');
+  d.innerHTML = '<div class="panel muted">加载中…</div>';
+  const s = await api(`/api/vision/run/${runId}/summary`);
+  const rep = await api(`/api/vision/run/${runId}/report_md`);
+  const ch = await api(`/api/vision/run/${runId}/charts`);
+  const sum = s.summary||{};
+  const total = sum.total ?? 0, ok = sum.ok_count ?? 0, ng = sum.ng_count ?? 0;
+  const dist = sum.result_distribution || {};
+  let html = `<div class="cards">
+    <div class="card"><div class="k">批次</div><div class="v acc" style="font-size:14px;">${runId}</div></div>
+    <div class="card"><div class="k">总数</div><div class="v">${total}</div></div>
+    <div class="card"><div class="k">OK</div><div class="v ok">${ok}</div></div>
+    <div class="card"><div class="k">NG</div><div class="v ng">${ng}</div></div>
+    <div class="card"><div class="k">NG率</div><div class="v ng">${total? (ng/total*100).toFixed(2):0}%</div></div>
+    <div class="card"><div class="k">数据来源</div><div class="v" style="font-size:12px;">${s.source||'-'}</div></div>
+  </div>`;
+  if(Object.keys(dist).length) html += `<div class="panel"><h3>结果分布</h3><pre>${JSON.stringify(dist,null,2)}</pre></div>`;
+  html += `<div style="margin-bottom:14px;"><button class="ghost" onclick="exportRun('${runId}')">导出该运行报告 (Markdown)</button></div>`;
+  html += `<div class="panel"><h3>分析图表（点击放大）</h3><div class="charts">${
+    (ch.charts||[]).map(c=>`<img src="/api/vision/run/${runId}/file?rel_path=${encodeURIComponent(c.rel_path)}" onclick="showImg(this.src)" loading="lazy">`).join('') || '<span class="muted">无图表</span>'
+  }</div></div>`;
+  if(rep.content) html += `<div class="panel"><h3>分析报告</h3><pre>${esc(rep.content.slice(0,4000))}</pre></div>`;
+  d.innerHTML = html;
+}
+function showImg(src){ $('#lightboxImg').src=src; $('#lightbox').style.display='flex'; }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+/* ---------- Agent 对话 ---------- */
+let lastAnswer = {q:'', a:'', taskId:''};
+async function ask(){
+  const q = $('#qInput').value.trim();
+  if(!q) return;
+  $('#qInput').value='';
+  addMsg('user', q);
+  const btn = $('#askBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  const r = await api('/api/agent/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
+  btn.disabled = false; btn.textContent = '发送';
+  if(r.ok === false && r.error){
+    addMsg('bot', '❌ 出错: ' + r.error + '\n\n提示：可到「环境与修复」页面执行一键修复。');
+    return;
+  }
+  const answer = r.answer || r.finalAnswer || '(空回复)';
+  lastAnswer = {q, a: answer, taskId: r.taskId || ''};
+  const meta = [];
+  if(r.skills?.length) meta.push('skills: ' + r.skills.join(', '));
+  if(r.plugins?.length) meta.push('plugins: ' + r.plugins.map(p=>`${p.name}(${p.status})`).join(', '));
+  if(r.elapsedMs) meta.push('耗时 ' + (r.elapsedMs/1000).toFixed(1) + 's');
+  addMsg('bot', answer, meta.join(' · '), true);
+}
+function addMsg(role, text, meta, feedbackable){
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  let inner = esc(text);
+  if(feedbackable){
+    inner += `<div class="meta"><span style="cursor:pointer; margin-right:14px;" onclick="sendFeedback('up', this)">👍 有帮助</span><span style="cursor:pointer;" onclick="sendFeedback('down', this)">👎 没帮助</span></div>`;
+  } else if(meta){
+    inner += `<div class="meta">${esc(meta)}</div>`;
+  }
+  div.innerHTML = `<div class="bubble">${inner}</div>`;
+  $('#msgs').appendChild(div);
+  $('#msgs').scrollTop = $('#msgs').scrollHeight;
+}
+async function sendFeedback(rating, el){
+  el.textContent = rating==='up' ? '已反馈 👍' : '已反馈 👎';
+  el.onclick = null;
+  const r = await api('/api/agent/feedback', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({question: lastAnswer.q, answer: lastAnswer.a.slice(0,800), rating, taskId: lastAnswer.taskId})});
+  toast(r.ok ? (r.kg || '反馈已记录') : '反馈失败');
+}
+
+/* ---------- 知识图谱 ---------- */
+let kgLoaded=false, kgData={nodes:[],edges:[]};
+const KG_COLORS = {Run:'#38bdf8', Image:'#4ade80', Roi:'#fbbf24', DefectType:'#f87171', Fact:'#c084fc'};
+async function loadKg(){
+  const r = await api('/api/kg/stats');
+  const cards = [];
+  const map = [['run','运行批次'],['image','图片'],['roi','ROI区域'],['defecttype','缺陷类型'],['fact','事实知识']];
+  map.forEach(([k,label])=>cards.push([label, r[k]??0, k==='fact'?'acc':'']));
+  $('#kgCards').innerHTML = cards.map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v ${c[2]}">${c[1]}</div></div>`).join('')
+    + `<div class="card"><div class="k">后端</div><div class="v" style="font-size:14px;">${r.backend||'-'}</div></div>`;
+  const g = await api('/api/kg/graph?limit=400');
+  kgData = {nodes: g.nodes||[], edges: g.edges||[]};
+  $('#kgLegend').innerHTML = Object.entries(KG_COLORS).map(([k,c])=>`<span style="color:${c}; margin-right:16px;">● ${k}</span>`).join('') + ` <span class="muted">节点 ${kgData.nodes.length} · 关系 ${kgData.edges.length}</span>`;
+  kgLoaded = true;
+  startKgRender();
+}
+async function kgQuery(){
+  const q = $('#kgQ').value.trim(); if(!q) return;
+  $('#kgAns').style.display='block'; $('#kgAns').textContent='查询中…';
+  const r = await api('/api/kg/query', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
+  if(r.ok===false){ $('#kgAns').textContent = '查询失败: '+(r.detail||r.error); return; }
+  let txt = r.answer_text || '';
+  const facts = (r.records||[]).filter(x=>x.type==='fact');
+  if(facts.length) txt += '\n\n相关事实:\n' + facts.map(f=>'· '+f.content).join('\n');
+  $('#kgAns').textContent = txt;
+}
+async function kgAddFact(){
+  const c = $('#kgFact').value.trim(); if(!c) return toast('请输入内容');
+  const r = await api('/api/kg/fact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({content:c, category:'manual'})});
+  if(r.ok){ toast('已保存: ' + r.fact_id); $('#kgFact').value=''; loadKg(); }
+  else toast('保存失败: '+(r.detail||r.error));
+}
+async function kgIngest(){
+  toast('导入中…');
+  const r = await api('/api/kg/ingest', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({max_runs:5})});
+  toast(r.ok? '导入完成' : '导入失败: '+(r.detail||r.error));
+  loadKg();
+}
+/* 力导向图渲染 */
+let kgNodes=[], kgEdges=[], kgAnim=null, kgDrag=null, kgZoom=1, kgPan={x:0,y:0};
+function startKgRender(){
+  const canvas = $('#kgCanvas');
+  kgNodes = kgData.nodes.map(n=>({...n, x: canvas.clientWidth/2 + (Math.random()-0.5)*600, y: canvas.clientHeight/2 + (Math.random()-0.5)*380, vx:0, vy:0}));
+  const idx = new Map(kgNodes.map((n,i)=>[n.id,i]));
+  kgEdges = kgData.edges.map(e=>({s:idx.get(e.source), t:idx.get(e.target), label:e.label})).filter(e=>e.s!==undefined && e.t!==undefined);
+  cancelAnimationFrame(kgAnim);
+  loopKg();
+}
+function loopKg(){
+  const canvas = $('#kgCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.clientWidth*devicePixelRatio; canvas.height = canvas.clientHeight*devicePixelRatio;
+  // 物理
+  for(let it=0; it<3; it++){
+    for(let i=0;i<kgNodes.length;i++){
+      const a=kgNodes[i];
+      for(let j=i+1;j<kgNodes.length;j++){
+        const b=kgNodes[j];
+        let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy+0.01;
+        if(d2<90000){ const f=1800/d2; const d=Math.sqrt(d2); a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f; }
+      }
+      a.vx += (canvas.clientWidth/2 - a.x)*0.0015; a.vy += (canvas.clientHeight/2 - a.y)*0.0015;
+    }
+    kgEdges.forEach(e=>{
+      const a=kgNodes[e.s], b=kgNodes[e.t];
+      let dx=b.x-a.x, dy=b.y-a.y; const d=Math.sqrt(dx*dx+dy*dy)||1;
+      const target = 110; const f=(d-target)*0.012;
+      a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f;
+    });
+    kgNodes.forEach(n=>{
+      if(n===kgDrag) return;
+      n.x+=n.vx*0.5; n.y+=n.vy*0.5; n.vx*=0.85; n.vy*=0.85;
+    });
+  }
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save(); ctx.translate(kgPan.x,kgPan.y); ctx.scale(kgZoom,kgZoom);
+  kgEdges.forEach(e=>{
+    const a=kgNodes[e.s], b=kgNodes[e.t];
+    ctx.strokeStyle='rgba(148,163,184,.28)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  });
+  kgNodes.forEach(n=>{
+    const color = KG_COLORS[n.label] || '#94a3b8';
+    const size = n.label==='Run' ? 9 : n.label==='Fact' ? 8 : 5.5;
+    ctx.beginPath(); ctx.arc(n.x,n.y,size,0,Math.PI*2);
+    ctx.fillStyle=color; ctx.fill();
+    if(n.label!=='Image' || kgZoom>1.6){
+      ctx.fillStyle='rgba(226,232,240,.85)'; ctx.font='10px sans-serif';
+      const label = n.props?.name || n.props?.run_id || (n.props?.content? n.props.content.slice(0,14)+'…' : n.label);
+      ctx.fillText(label, n.x+size+3, n.y+3);
+    }
+    n.r = size;
+  });
+  ctx.restore();
+  kgAnim = requestAnimationFrame(loopKg);
+}
+$('#kgCanvas').addEventListener('wheel', e=>{
+  e.preventDefault();
+  kgZoom = Math.min(4, Math.max(0.3, kgZoom * (e.deltaY<0?1.15:0.87)));
+}, {passive:false});
+$('#kgCanvas').addEventListener('mousedown', e=>{
+  const rect = $('#kgCanvas').getBoundingClientRect();
+  const x=(e.clientX-rect.left-kgPan.x)/kgZoom, y=(e.clientY-rect.top-kgPan.y)/kgZoom;
+  kgDrag = kgNodes.find(n=>Math.hypot(n.x-x,n.y-y) < (n.r||6)+5) || null;
+  if(!kgDrag){ kgDrag={__pan:true, x:e.clientX, y:e.clientY}; }
+});
+$('#kgCanvas').addEventListener('mousemove', e=>{
+  if(!kgDrag) return;
+  if(kgDrag.__pan){ kgPan.x += e.clientX-kgDrag.x; kgPan.y += e.clientY-kgDrag.y; kgDrag.x=e.clientX; kgDrag.y=e.clientY; }
+  else { const rect=$('#kgCanvas').getBoundingClientRect(); kgDrag.x=(e.clientX-rect.left-kgPan.x)/kgZoom; kgDrag.y=(e.clientY-rect.top-kgPan.y)/kgZoom; }
+});
+window.addEventListener('mouseup', ()=>kgDrag=null);
+
+/* ---------- 运行导出 ---------- */
+async function exportRun(runId){
+  toast('导出中…');
+  const r = await api('/api/report/export', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({title:'视觉运行报告 ' + runId, run_id: runId})});
+  toast(r.ok ? '已导出: ' + r.path : '导出失败: ' + (r.error||r.detail));
+}
+
+/* ---------- 知识库 RAG ---------- */
+let ragLoaded=false;
+async function loadRagStatus(){
+  const h = await api('/api/health');
+  const cards = [
+    ['服务状态', h.rag?'运行中':'启动中', h.rag?'ok':'ng'],
+    ['端口', ':8000', 'acc'],
+    ['检索模式', 'BM25+向量+重排', ''],
+  ];
+  $('#ragCards').innerHTML = cards.map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v ${c[2]}" style="font-size:15px;">${c[1]}</div></div>`).join('');
+  ragLoaded = true;
+}
+async function ragAsk(){
+  const q = $('#ragQ').value.trim(); if(!q) return;
+  $('#ragAns').style.display='block'; $('#ragAns').textContent='检索中…（向量+BM25 混合检索 + 重排序，可能需要十几秒）';
+  const r = await api('/api/rag/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({query:q, top_k:5})});
+  if(r.ok===false && r.error){ $('#ragAns').textContent = '查询失败: ' + r.error; return; }
+  let txt = r.answer || r.raw || JSON.stringify(r, null, 2);
+  if(r.sources && r.sources.length) txt += '\n\n来源: ' + r.sources.map(s=>s.source||s.document||s.file_name||'').filter(Boolean).join('、');
+  $('#ragAns').textContent = txt;
+}
+
+/* ---------- API 管理 ---------- */
+let apiLoaded=false;
+async function loadLlmConfig(){
+  const r = await api('/api/llm/config');
+  if(!r.ok){ toast('读取 LLM 配置失败'); return; }
+  $('#ragBaseUrl').value = r.rag.base_url || '';
+  $('#ragModel').value = r.rag.model || '';
+  $('#ragCfgInfo').textContent = `当前模型: ${r.rag.model || '-'} · Key: ${r.rag.api_key_masked || '未配置'} · 服务${r.rag_alive?'运行中':'未启动'} (${r.rag.env_file})`;
+  $('#agentBaseUrl').value = r.agent.base_url || '';
+  $('#agentModel').value = r.agent.model || '';
+  $('#agentCfgInfo').textContent = `当前模型: ${r.agent.model || '-'} · Key: ${r.agent.api_key_masked || '未配置'} (${r.agent.env_file})`;
+  renderProfiles(r.profiles || []);
+  apiLoaded = true;
+}
+function renderProfiles(profiles){
+  if(!profiles.length){ $('#profList').innerHTML = '<span class="muted">暂无配置档，可在上方保存常用供应商配置。</span>'; return; }
+  $('#profList').innerHTML = profiles.map(p=>
+    `<div class="list-item" style="cursor:default;"><span><b>${esc(p.name)}</b>　<span class="muted">${esc(p.base_url)} · ${esc(p.model)}</span></span>
+     <span><button class="ghost" style="padding:4px 10px; font-size:12px;" onclick="applyProfile('${esc(p.name)}')">应用</button>
+     <button class="ghost" style="padding:4px 10px; font-size:12px;" onclick="deleteProfile('${esc(p.name)}')">删除</button></span></div>`).join('');
+}
+async function saveLlm(service){
+  const prefix = service === 'rag' ? 'rag' : 'agent';
+  const body = {
+    service,
+    base_url: $('#'+prefix+'BaseUrl').value.trim(),
+    model: $('#'+prefix+'Model').value.trim(),
+    api_key: $('#'+prefix+'ApiKey').value.trim() || null,
+  };
+  if(!body.base_url && !body.model && !body.api_key) return toast('没有修改任何字段');
+  const btnTxt = service==='rag' ? '保存并热重载' : '保存并重启 Agent';
+  const btns = document.querySelectorAll('#page-api button');
+  const out = $('#'+(service==='rag'?'ragApiOut':'agentApiOut'));
+  out.style.display='block'; out.textContent = '应用中…';
+  const r = await api('/api/llm/config', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  out.textContent = JSON.stringify(r, null, 2);
+  toast(r.ok ? (service==='rag' ? '已保存并热重载生效' : '已保存，Agent 重启完成') : '失败，请查看输出');
+  loadLlmConfig();
+}
+async function testLlm(service){
+  const prefix = service === 'rag' ? 'rag' : 'agent';
+  const out = $('#'+(service==='rag'?'ragApiOut':'agentApiOut'));
+  const base_url = $('#'+prefix+'BaseUrl').value.trim();
+  const model = $('#'+prefix+'Model').value.trim();
+  const api_key = $('#'+prefix+'ApiKey').value.trim() || null;
+  if(!base_url || !model) return toast('请先填写 Base URL 与模型名');
+  out.style.display='block'; out.textContent = '连通测试中…';
+  const r = await api('/api/llm/test', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({base_url, model, api_key})});
+  out.textContent = r.ok ? `✅ 连通正常，模型回复: ${r.reply}` : `❌ 失败: ${r.error || r.status}`;
+}
+async function saveProfile(){
+  const name = $('#profName').value.trim(); if(!name) return toast('请填写配置档名称');
+  const r = await api('/api/llm/profiles/save', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, base_url: $('#profBaseUrl').value.trim(), model: $('#profModel').value.trim(), api_key: $('#profApiKey').value.trim() || null})});
+  toast(r.ok ? '配置档已保存' : '保存失败'); loadLlmConfig();
+}
+async function applyProfile(name){
+  toast('应用配置档: ' + name);
+  const r = await api('/api/llm/profiles/apply', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name})});
+  toast(r.ok ? '配置档已应用到 RAG + Agent 并生效' : '应用失败，请查看 API 输出');
+  loadLlmConfig();
+}
+async function deleteProfile(name){
+  await api('/api/llm/profiles/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name})});
+  loadLlmConfig();
+}
+
+/* ---------- 巡检 / 预警 / 报告中心 ---------- */
+async function runInspection(btn){
+  if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span> 生成中'; }
+  const r = await api('/api/inspection/run', {method:'POST', headers:{'Content-Type':'application/json'}, body: '{}'});
+  if(btn){ btn.disabled=false; btn.textContent='生成巡检日报'; }
+  toast(r.ok ? `日报已生成: ${r.report_path}` : '生成失败: ' + (r.error||r.detail));
+  loadInspection(); loadReports();
+}
+async function loadInspection(){
+  const r = await api('/api/inspection/latest');
+  $('#inspectionPre').textContent = r.ok ? r.content : (r.error || '尚无巡检日报，点击「生成巡检日报」立即生成');
+}
+async function checkAlerts(btn){
+  if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span> 检查中'; }
+  const r = await api('/api/alerts/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: '{}'});
+  if(btn){ btn.disabled=false; btn.textContent='执行预警检查'; }
+  toast(r.count ? `触发 ${r.count} 条预警（已记录并写入知识图谱）` : '无预警，一切正常');
+  refreshDash();
+}
+async function loadReports(){
+  const r = await api('/api/reports');
+  const rows = (r.reports||[]).map(f=>
+    `<tr style="cursor:pointer;" onclick="previewReport('${esc(f.path)}')"><td>${esc(f.name)}</td><td class="muted">${(f.size/1024).toFixed(1)} KB</td><td class="muted">${f.mtime}</td></tr>`).join('');
+  $('#reportsTable tbody').innerHTML = rows || '<tr><td colspan="3" class="muted">暂无报告</td></tr>';
+}
+async function previewReport(path){
+  $('#reportPre').textContent = '加载中…';
+  const r = await api('/api/reports?path=' + encodeURIComponent(path));
+  $('#reportPre').textContent = r.content || r.error || '无法读取';
+}
+
+/* ---------- 环境 ---------- */
+let envLoaded=false;
+async function envCheck(){
+  $('#envTable tbody').innerHTML = '<tr><td colspan="3"><span class="spinner"></span> 自检中…</td></tr>';
+  const r = await api('/api/system/env_check');
+  const names = {e_drive:'E盘项目目录', venv_python:'Python 虚拟环境', py_deps:'Python 依赖', model_weights:'模型权重',
+                 wsl_node:'WSL Node.js', agent_deps:'Agent npm 依赖', static_ui:'控制台前端页面', kg_data:'知识图谱数据目录'};
+  $('#envTable tbody').innerHTML = Object.entries(r.checks||{}).map(([k,v])=>
+    `<tr><td>${names[k]||k}</td><td>${v.ok?'<span class="tag ok">正常</span>':'<span class="tag ng">异常</span>'}</td><td class="muted">${esc(v.detail|| (v.missing? '缺失: '+v.missing.join(', ') : ''))}</td></tr>`).join('');
+  envLoaded = true;
+}
+async function envFix(btn){
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 修复中（首次可能需要几分钟）';
+  const r = await api('/api/system/env_fix', {method:'POST'});
+  btn.disabled = false; btn.textContent = '一键修复缺失环境';
+  toast(r.ok? '修复完成，请重新自检' : '修复出错');
+  envCheck();
+}
+
+refreshDash(); setInterval(refreshDash, 30000);
+loadRuns();
+loadInspection();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# 运行数据 / 中间产物（不入库）
+.venv*/
+__pycache__/
+*.log
+bridge_pid.txt
+kg_data/
+gui_runs/
+reports/
+data/
+datasets/
+runs/
+weights/
+predict_images/
+predict_results/
+roi_debug/
+judge_result/
+cls_dataset/
+cls_runs/
+cls_val_runs/
+defect_dataset/
+yolo_dataset/
+full_images/
+final_ok_ng_results_detail_vis/
+.idea/
+# 密钥
+.env
